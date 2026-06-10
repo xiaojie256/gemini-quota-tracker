@@ -277,19 +277,33 @@ const htmlContent = `
                 chartInstance.destroy();
             }
 
-            const labels = logs.map(l => {
-                const d = new Date(l.timestamp);
-                return \`\${String(d.getHours()).padStart(2, '0')}:\${String(d.getMinutes()).padStart(2, '0')}\`;
-            });
-            const data = logs.map(l => l.percentage);
+            const chartData = logs.map(l => ({
+                x: l.timestamp,
+                y: l.percentage
+            }));
+
+            const now = Date.now();
+            let minX = now - 24 * 60 * 60 * 1000;
+            let maxX = now;
+
+            if (currentRange === '1h') minX = now - 60 * 60 * 1000;
+            else if (currentRange === '3h') minX = now - 3 * 60 * 60 * 1000;
+            else if (currentRange === '6h') minX = now - 6 * 60 * 60 * 1000;
+            else if (currentRange === '7d') minX = now - 7 * 24 * 60 * 60 * 1000;
+            else if (currentRange === 'all') {
+                if (logs.length > 0) {
+                    minX = logs[0].timestamp;
+                    maxX = logs[logs.length - 1].timestamp;
+                    if (maxX - minX < 60000) { minX -= 60000; maxX += 60000; }
+                }
+            }
 
             chartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: labels,
                     datasets: [{
                         label: '已消耗额度 (%)',
-                        data: data,
+                        data: chartData,
                         borderColor: '#6366f1',
                         borderWidth: 2.5,
                         backgroundColor: 'rgba(99, 102, 241, 0.06)',
@@ -316,8 +330,19 @@ const htmlContent = `
                             ticks: { color: '#94a3b8', font: { size: 10 } }
                         },
                         x: {
-                            grid: { display: false },
-                            ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 45 }
+                            type: 'linear',
+                            min: minX,
+                            max: maxX,
+                            grid: { color: 'rgba(51, 65, 85, 0.1)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10 },
+                                maxRotation: 45,
+                                callback: function(value) {
+                                    const d = new Date(value);
+                                    return \`\${String(d.getHours()).padStart(2, '0')}:\${String(d.getMinutes()).padStart(2, '0')}\`;
+                                }
+                            }
                         }
                     }
                 }
