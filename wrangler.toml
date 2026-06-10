@@ -5,4 +5,4 @@ compatibility_date = "2026-06-10"
 [[d1_databases]]
 binding = "DB"
 database_name = "quota_db"
-database_id = "你的_D1_DATABASE_ID_敲在这里"
+database_id = "e713ede7-19b0-4319-a1b0-27f1209ba58e
