@@ -1,0 +1,8 @@
+name = "gemini-quota-tracker"
+main = "src/index.js"
+compatibility_date = "2026-06-10"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quota_db"
+database_id = "你的_D1_DATABASE_ID_敲在这里"
